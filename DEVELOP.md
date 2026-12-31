@@ -65,4 +65,4 @@ git push origin refs/tags/v1.6.1
 - 1.6.0 已经从开发者后台提交。该标签仅发布 GitHub Release，原包存于 releases/1.6.0，校验 SHA-256 后再发布。不要重打旧标签或重跑旧版商店工作流。
 - 发布任务使用 Chrome Web Store API v2。仓库已有 CHROME_EXTENSION_ID、CHROME_CLIENT_ID、CHROME_CLIENT_SECRET、CHROME_REFRESH_TOKEN 四项密钥。只读工作流 Chrome Web Store status 可以检查 OAuth、线上版本与待审版本，不会发起送审。
 - 如有待审版本、警告、上传超时或校验失败，先看状态再处理。相同或更新的线上版本不会重复上传。出现网络错误时不自动重试写入。
-- 扩展名和短介绍随 ZIP 更新。商店长介绍与截图由 listing 任务单独生成，在 Actions 的 DirectPreview-listing 下载，详见 [商店素材](chrome-web-store/README.md)。该任务不会阻塞扩展送审。
+- 扩展名和短介绍随 ZIP 更新。需要连同长介绍和截图一起修改时，可以在已登录专用 Chrome 配置的本机执行 `npm run release:with-listing`，该命令保存并检查草稿后自动推标签。普通标签发布保持原样。商店长介绍与截图由 listing 任务单独生成，在 Actions 的 DirectPreview-listing 下载，详见 [商店素材](chrome-web-store/README.md)。该任务不会阻塞扩展送审。

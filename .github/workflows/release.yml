@@ -137,6 +137,7 @@ jobs:
       - run: npm ci
       - run: npx --no-install playwright-core install --with-deps chromium --no-shell
       - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node --test chrome-web-store/scripts/dashboard.test.mjs
       - name: Render the exact package with example documents
         run: |
           (cd build/release && sha256sum --check SHA256SUMS)

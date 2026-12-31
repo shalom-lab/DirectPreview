@@ -20,6 +20,8 @@
     "test": "npm run typecheck && node scripts/smoke.mjs",
     "build": "plasmo build && node scripts/fix-store-package.mjs",
     "package": "plasmo package && node scripts/rename-release-zip.mjs",
+    "test:store": "node --test scripts/store.test.mjs chrome-web-store/scripts/dashboard.test.mjs",
+    "release:with-listing": "node chrome-web-store/scripts/release.mjs",
     "version:sync": "node scripts/sync-version.mjs"
   },
   "dependencies": {

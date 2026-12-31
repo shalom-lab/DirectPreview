@@ -4,7 +4,7 @@ import fs from "node:fs"
 import { setTimeout as delay } from "node:timers/promises"
 import { pathToFileURL } from "node:url"
 
-import { connect, describe } from "./store-status.mjs"
+import { connect } from "./store-status.mjs"
 import { compare, parts } from "./version.mjs"
 
 function eligible(version, status) {
@@ -80,7 +80,6 @@ export async function submit(version, zip, api, wait = delay) {
           "PUBLISHED_TO_TESTERS"
         ].includes(found.state)
       )
-      describe(live)
       return found.state
     }
     await wait(5000)
