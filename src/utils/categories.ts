@@ -23,7 +23,7 @@ const CATEGORY_PALETTE = [
   { bg: "#ccfbf1", text: "#0f766e", border: "#5eead4" },
   { bg: "#ffedd5", text: "#c2410c", border: "#fdba74" },
   { bg: "#ede9fe", text: "#6d28d9", border: "#c4b5fd" }
-] as const
+]
 
 export type CategoryColor = (typeof CATEGORY_PALETTE)[number]
 

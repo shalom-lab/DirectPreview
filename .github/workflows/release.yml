@@ -1,112 +1,79 @@
 name: Release
 
 on:
+  pull_request:
   push:
-    tags:
-      - "v*"
+    branches: [master]
+    tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.zip.outputs.version }}
+      sha256: ${{ steps.zip.outputs.sha256 }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Resolve version from tag
-        id: meta
-        shell: bash
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
-
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Invalid tag '${TAG}'. Use semver tags like v1.2.3"
-            exit 1
-          fi
-
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Release version: ${VERSION} (from ${TAG})"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
-      - name: Sync package.json version
-        run: node scripts/sync-version.mjs "${{ steps.meta.outputs.version }}"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build extension
-        run: npm run build
-
-      - name: Package extension
-        run: npm run package
-
-      - name: Verify manifest version
-        run: |
-          node --input-type=module -e "
-          import fs from 'node:fs';
-          const expected = '${{ steps.meta.outputs.version }}';
-          const manifest = JSON.parse(
-            fs.readFileSync('build/chrome-mv3-prod/manifest.json', 'utf8')
-          );
-          if (manifest.version !== expected) {
-            console.error(\`manifest.version=\${manifest.version}, expected=\${expected}\`);
-            process.exit(1);
-          }
-          console.log('manifest.version OK:', manifest.version);
-          "
-
-      - name: Verify store package icons
-        run: |
-          node --input-type=module -e "
-          import fs from 'node:fs';
-          import { PNG } from 'pngjs';
-          const m = JSON.parse(fs.readFileSync('build/chrome-mv3-prod/manifest.json','utf8'));
-          for (const [size, rel] of Object.entries(m.icons || {})) {
-            const png = PNG.sync.read(fs.readFileSync('build/chrome-mv3-prod/' + rel));
-            if (png.colorType !== 6) {
-              console.error('icon', size, 'colorType', png.colorType, 'expected RGBA(6)');
-              process.exit(1);
-            }
-            console.log('icon', size, 'RGBA OK', png.width + 'x' + png.height);
-          }
-          "
-
-      - name: Verify release zip name
-        run: |
-          test -f "build/DirectPreview-${{ steps.meta.outputs.version }}.zip"
-          ls -la "build/DirectPreview-${{ steps.meta.outputs.version }}.zip"
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run package
+      - id: zip
+        run: node scripts/verify-release.mjs
+      - run: npx --no-install playwright-core install --with-deps chromium --no-shell
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/smoke.mjs "${{ steps.zip.outputs.dir }}"
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
         with:
-          name: DirectPreview ${{ steps.meta.outputs.tag }}
-          tag_name: ${{ steps.meta.outputs.tag }}
-          generate_release_notes: true
-          files: |
-            build/DirectPreview-${{ steps.meta.outputs.version }}.zip
-          body: |
-            ## DirectPreview ${{ steps.meta.outputs.tag }}
+          name: release
+          path: build/release/
+          if-no-files-found: error
+          retention-days: 7
 
-            | Item | Value |
-            |------|-------|
-            | Version | `${{ steps.meta.outputs.version }}` |
-            | Asset | `DirectPreview-${{ steps.meta.outputs.version }}.zip` |
-
-            ### Install (unpacked)
-
-            1. Download `DirectPreview-${{ steps.meta.outputs.version }}.zip`
-            2. Unzip, then open `chrome://extensions` → developer mode → **Load unpacked**
-            3. Select the unzipped folder (it must contain `manifest.json` at the root)
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: build/release
+      - name: Publish verified GitHub assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/release
+          sha256sum --check SHA256SUMS
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            notes="../../releases/$VERSION/notes.md"
+            args=(--generate-notes)
+            if [[ -f "$notes" ]]; then args=(--notes-file "$notes"); fi
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "DirectPreview $GITHUB_REF_NAME" "${args[@]}" ./*.zip SHA256SUMS
+          fi
+          gh release download "$GITHUB_REF_NAME" --dir ../published --pattern '*.zip'
+          (cd ../published && sha256sum --check ../release/SHA256SUMS)

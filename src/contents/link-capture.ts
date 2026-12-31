@@ -1,33 +1,84 @@
 import type { PlasmoCSConfig } from "plasmo"
 
-import {
-  isUrlExcluded,
-  normalizeExcludeSites
-} from "~utils/exclude-sites"
-import {
-  extractLinkLabel,
-  isFileDownloadLink,
-  resolveLinkType
-} from "~utils/link-parse"
-import { MESSAGE_ACTIONS } from "~utils/security"
-import { initLocaleFromStorage, t } from "~utils/i18n"
+import { isUrlExcluded, normalizeExcludeSites } from "~utils/exclude-sites"
+import { parseDocumentLink } from "~utils/link-parse"
+import { detectAppLocale, isAppLocale } from "~utils/locales"
 
-/** Must match SETTINGS_STORAGE_KEY in settings.ts — avoid importing settings
- *  here so content scripts do not pull a Parcel-split chunk (MODULE_NOT_FOUND). */
+// Only two strings are needed on ordinary web pages.
+const labels = {
+  de: [
+    "DirectPreview-Vorschau (Original-Link lädt weiterhin normal)",
+    "DirectPreview-Vorschau"
+  ],
+  en: [
+    "DirectPreview (original link still downloads normally)",
+    "DirectPreview preview"
+  ],
+  es: [
+    "Vista previa DirectPreview (el enlace original sigue descargando)",
+    "Vista previa DirectPreview"
+  ],
+  fr: [
+    "Aperçu DirectPreview (le lien original télécharge normalement)",
+    "Aperçu DirectPreview"
+  ],
+  it: [
+    "Anteprima DirectPreview (il link originale scarica normalmente)",
+    "Anteprima DirectPreview"
+  ],
+  ja: [
+    "DirectPreview プレビュー（元のリンクは通常どおりダウンロード）",
+    "DirectPreview プレビュー"
+  ],
+  ko: [
+    "DirectPreview 미리보기 (원본 링크는 일반 다운로드)",
+    "DirectPreview 미리보기"
+  ],
+  pt_BR: [
+    "Visualização DirectPreview (o link original ainda baixa normalmente)",
+    "Visualização DirectPreview"
+  ],
+  ru: [
+    "Предпросмотр DirectPreview (исходная ссылка по-прежнему скачивает)",
+    "Предпросмотр DirectPreview"
+  ],
+  zh_CN: ["DirectPreview 预览（原链接仍为普通下载）", "DirectPreview 预览"]
+}
 const SETTINGS_STORAGE_KEY = "directpreview_settings"
 
-/** 内联 SVG，避免 content script 中 raw: 导入变成扩展 URL 字符串 */
-const EYE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
-
+// Clone one SVG template. No HTML parsing or Trusted Types sink on host pages.
+function eyeIcon() {
+  const ns = "http://www.w3.org/2000/svg"
+  const svg = document.createElementNS(ns, "svg")
+  for (const [name, value] of Object.entries({
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true"
+  })) {
+    svg.setAttribute(name, value)
+  }
+  const path = document.createElementNS(ns, "path")
+  path.setAttribute(
+    "d",
+    "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+  )
+  svg.append(path)
+  return svg
+}
+const eye = eyeIcon()
 export const config: PlasmoCSConfig = {
   matches: ["http://*/*", "https://*/*"],
   run_at: "document_end",
   all_frames: true
 }
 
-const DP_MARK = "data-dp-enhanced"
-
-let pageExcluded = false
+const buttons = new Map<HTMLAnchorElement, HTMLButtonElement>()
+let locale = detectAppLocale(chrome.i18n.getUILanguage())
 
 function injectStyles(): void {
   if (document.getElementById("dp-preview-styles")) return
@@ -66,125 +117,93 @@ function injectStyles(): void {
   document.head.appendChild(style)
 }
 
-function openPreview(anchor: HTMLAnchorElement): void {
-  const label = extractLinkLabel(anchor)
-  if (!label) return
-
-  const type = resolveLinkType(anchor, label)
-  if (!type) return
-
-  void chrome.runtime.sendMessage({
-    action: MESSAGE_ACTIONS.OPEN_PREVIEW,
-    url: anchor.href,
-    name: label,
-    type
-  })
-}
-
-function enhanceLink(anchor: HTMLAnchorElement): void {
-  if (pageExcluded) return
-  if (anchor.hasAttribute(DP_MARK)) return
-  if (!isFileDownloadLink(anchor)) return
-
-  anchor.setAttribute(DP_MARK, "true")
-
-  const btn = document.createElement("button")
-  btn.type = "button"
-  btn.className = "dp-preview-btn"
-  btn.title = t("link_previewTitle")
-  btn.setAttribute("aria-label", t("link_previewAria"))
-  btn.innerHTML = EYE_ICON_SVG
-
-  btn.addEventListener("click", (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    openPreview(anchor)
-  })
-
-  anchor.insertAdjacentElement("afterend", btn)
-}
-
-function removeEyeButtons(): void {
-  document.querySelectorAll(".dp-preview-btn").forEach((node) => node.remove())
-  document.querySelectorAll(`a[${DP_MARK}]`).forEach((node) => {
-    node.removeAttribute(DP_MARK)
-  })
-}
-
-function scanLinks(root: ParentNode = document.body): void {
-  if (pageExcluded || !root) return
-
-  if (root instanceof HTMLAnchorElement) {
-    enhanceLink(root)
+function enhance(anchor: HTMLAnchorElement) {
+  if (!(anchor instanceof HTMLAnchorElement)) return
+  const previous = buttons.get(anchor)
+  if (!anchor.isConnected || !parseDocumentLink(anchor)) {
+    previous?.remove()
+    buttons.delete(anchor)
+    return
   }
-
-  root.querySelectorAll?.(`a:not([${DP_MARK}])`).forEach((node) => {
-    if (node instanceof HTMLAnchorElement) enhanceLink(node)
-  })
-}
-
-function readExcludePatterns(stored: unknown): string[] {
-  if (!stored || typeof stored !== "object") return []
-  const sites = (stored as { eyeExcludeSites?: unknown }).eyeExcludeSites
-  return Array.isArray(sites) ? normalizeExcludeSites(sites as string[]) : []
-}
-
-async function refreshExcludeState(): Promise<void> {
-  let patterns: string[] = []
-  try {
-    const result = await chrome.storage.local.get(SETTINGS_STORAGE_KEY)
-    patterns = readExcludePatterns(result[SETTINGS_STORAGE_KEY])
-  } catch {
-    patterns = []
-  }
-
-  const nextExcluded = isUrlExcluded(location.href, patterns)
-  if (nextExcluded === pageExcluded) return
-
-  pageExcluded = nextExcluded
-  if (pageExcluded) {
-    removeEyeButtons()
-  } else {
-    scanLinks()
-  }
-}
-
-function boot(): void {
-  if (!document.body) return
-
-  const observer = new MutationObserver((mutations) => {
-    if (pageExcluded) return
-    for (const mutation of mutations) {
-      mutation.addedNodes.forEach((node) => {
-        if (node instanceof HTMLAnchorElement) {
-          enhanceLink(node)
-        } else if (node instanceof HTMLElement) {
-          scanLinks(node)
-        }
-      })
-    }
-  })
-
-  void Promise.all([initLocaleFromStorage(), refreshExcludeState()]).finally(
-    () => {
-      if (!pageExcluded) {
-        injectStyles()
-        scanLinks()
-      }
-      observer.observe(document.body, { childList: true, subtree: true })
-    }
-  )
-
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes[SETTINGS_STORAGE_KEY]) return
-    void refreshExcludeState().then(() => {
-      if (!pageExcluded) injectStyles()
+  if (previous && anchor.nextElementSibling === previous) return
+  const btn = previous || document.createElement("button")
+  if (!previous) {
+    btn.type = "button"
+    btn.className = "dp-preview-btn"
+    btn.append(eye.cloneNode(true))
+    btn.addEventListener("click", (event) => {
+      if (!event.isTrusted) return
+      event.preventDefault()
+      event.stopPropagation()
+      const file = parseDocumentLink(anchor)
+      if (file)
+        void chrome.runtime.sendMessage({ action: "OPEN_PREVIEW", ...file })
     })
+    buttons.set(anchor, btn)
+  }
+  btn.title = labels[locale][0]
+  btn.setAttribute("aria-label", labels[locale][1])
+  anchor.after(btn)
+}
+
+const observer = new MutationObserver((records) => {
+  const anchors = new Set<HTMLAnchorElement>()
+  for (const record of records) {
+    const target = record.target
+    const parent = (
+      target instanceof Element ? target : target.parentElement
+    )?.closest("a")
+    if (parent instanceof HTMLAnchorElement) anchors.add(parent)
+    for (const nodes of [record.addedNodes, record.removedNodes])
+      nodes.forEach((node) => {
+        if (node instanceof HTMLAnchorElement) anchors.add(node)
+        else if (
+          node instanceof HTMLElement &&
+          node.childElementCount &&
+          !node.classList.contains("dp-preview-btn")
+        )
+          node.querySelectorAll("a").forEach((a) => anchors.add(a))
+      })
+  }
+  anchors.forEach(enhance)
+})
+
+function configure(settings?: { locale?: string; eyeExcludeSites?: string[] }) {
+  observer.disconnect()
+  buttons.forEach((btn) => btn.remove())
+  buttons.clear()
+  locale =
+    settings?.locale && isAppLocale(settings.locale)
+      ? settings.locale
+      : detectAppLocale(chrome.i18n.getUILanguage())
+  if (
+    isUrlExcluded(
+      location.href,
+      normalizeExcludeSites(settings?.eyeExcludeSites || [])
+    )
+  )
+    return
+  injectStyles()
+  document.querySelectorAll("a[href]").forEach(enhance)
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ["href", "title", "download"]
   })
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", boot)
-} else {
-  boot()
-}
+void chrome.storage.local
+  .get(SETTINGS_STORAGE_KEY)
+  .then((result) => configure(result[SETTINGS_STORAGE_KEY]))
+chrome.storage.onChanged.addListener((changes, area) => {
+  const change = changes[SETTINGS_STORAGE_KEY]
+  if (
+    area === "local" &&
+    change &&
+    (change.newValue?.locale !== change.oldValue?.locale ||
+      JSON.stringify(change.newValue?.eyeExcludeSites) !==
+        JSON.stringify(change.oldValue?.eyeExcludeSites))
+  )
+    configure(change.newValue)
+})

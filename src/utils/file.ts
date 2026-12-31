@@ -1,10 +1,12 @@
+import { te } from "~utils/i18n"
+import { extractFilenameFromText } from "~utils/link-parse"
 import {
   assertFileSize,
   FETCH_TIMEOUT_MS,
+  MAX_FILE_SIZE,
   sanitizeFilename,
   validateRemoteUrl
 } from "~utils/security"
-import { te } from "~utils/i18n"
 
 export const SUPPORTED_TYPES = ["xlsx", "docx", "doc", "pdf"] as const
 export type SupportedType = (typeof SUPPORTED_TYPES)[number]
@@ -18,13 +20,7 @@ const MIME_MAP: Record<SupportedType, string> = {
 
 const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04] as const
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46] as const // %PDF
-const OLE_MAGIC = [0xd0, 0xcf, 0x11, 0xe0] as const // legacy .doc / .xls
-const FILENAME_IN_TEXT_RE = /([^\s/\\<>:"|?*]+\.(xlsx|docx|doc|pdf))\b/i
-
-export function extractFilenameFromText(text: string): string | null {
-  const match = text.match(FILENAME_IN_TEXT_RE)
-  return match?.[1] ?? null
-}
+const OLE_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1] as const
 
 export function getFileExtension(name: string): string {
   const base = name.split(/[/\\]/).pop() || name
@@ -46,9 +42,9 @@ export function decodeFilename(raw: string): string {
   }
 
   try {
-    if (/[\x80-\xFF]/.test(trimmed)) {
+    if (/^[\x00-\xff]+$/.test(trimmed) && /[\x80-\xff]/.test(trimmed)) {
       const bytes = Uint8Array.from(trimmed, (c) => c.charCodeAt(0) & 0xff)
-      return new TextDecoder("utf-8").decode(bytes)
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes)
     }
   } catch {
     // fall through
@@ -84,7 +80,8 @@ export function mimeToType(mime: string): SupportedType | "" {
   const lower = mime.toLowerCase()
   if (lower.includes("spreadsheetml")) return "xlsx"
   if (lower.includes("wordprocessingml")) return "docx"
-  if (lower.includes("msword") || lower.includes("application/doc")) return "doc"
+  if (lower.includes("msword") || lower.includes("application/doc"))
+    return "doc"
   if (lower.includes("pdf")) return "pdf"
   return ""
 }
@@ -94,24 +91,9 @@ export function ensureFilenameExtension(
   name: string,
   type: SupportedType
 ): string {
-  const sanitized = sanitizeFilename(decodeFilename(name))
-  const currentExt = getFileExtension(sanitized)
-  const stem =
-    currentExt && sanitized.endsWith(`.${currentExt}`)
-      ? sanitized.slice(0, -(currentExt.length + 1))
-      : sanitized
-
-  const safeStem = stem || "document"
-  if (currentExt === type) return sanitized
-
-  const wrongGeneric =
-    !currentExt || currentExt === "bin" || currentExt === "dat"
-
-  if (wrongGeneric || currentExt !== type) {
-    return `${safeStem}.${type}`
-  }
-
-  return sanitized
+  const sanitized = sanitizeFilename(name)
+  if (getFileExtension(sanitized) === type) return sanitized
+  return alignNameWithType(sanitized, type)
 }
 
 /** 从下载 URL 路径或 query 参数推断真实文件名 */
@@ -146,14 +128,17 @@ export function guessFilenameFromUrl(
 
 /** 判断是否为无意义的系统生成文件名（纯数字、哈希、document.bin 等） */
 export function isGarbageFilename(name: string): boolean {
-  const base = sanitizeFilename(decodeFilename(name.split(/[/\\]/).pop() || name))
+  const base = sanitizeFilename(
+    decodeFilename(name.split(/[/\\]/).pop() || name)
+  )
   const stem = base.replace(/\.[^.]+$/, "")
   const ext = getFileExtension(base)
 
   if (!stem || stem === "document") return true
   if (ext === "bin" || ext === "dat") return true
   if (/^\d+$/.test(stem)) return true
-  if (/^[\d._-]+$/.test(stem) && stem.replace(/\D/g, "").length >= 6) return true
+  if (/^[\d._-]+$/.test(stem) && stem.replace(/\D/g, "").length >= 6)
+    return true
   if (/^[0-9a-f-]{20,}$/i.test(stem)) return true
 
   return false
@@ -218,57 +203,56 @@ function matchMagic(bytes: Uint8Array, magic: readonly number[]): boolean {
 }
 
 function inferZipOfficeType(bytes: Uint8Array): "xlsx" | "docx" | "" {
-  const sample = bytes.slice(0, Math.min(bytes.length, 65536))
-  const haystack = new TextDecoder("latin1").decode(sample)
-
-  if (haystack.includes("word/")) return "docx"
-  if (haystack.includes("xl/")) return "xlsx"
-  return ""
-}
-
-function inferOleWordMarkers(bytes: Uint8Array): boolean {
-  const sample = bytes.slice(0, Math.min(bytes.length, 512 * 1024))
-  const haystack = new TextDecoder("latin1").decode(sample)
-
-  return /WordDocument|MSWordDoc|Word\.Document|1Table|0Table/i.test(haystack)
-}
-
-function inferOleOfficeType(bytes: Uint8Array): "doc" | "" {
-  if (inferOleWordMarkers(bytes)) return "doc"
-  return ""
-}
-
-function isRtfDocument(bytes: Uint8Array): boolean {
-  const head = new TextDecoder("ascii").decode(bytes.slice(0, 8))
-  return head.startsWith("{\\rtf")
-}
-
-/** 根据文件魔数修正声明类型（常见于 .doc 实为 .docx） */
-export function reconcileFileType(
-  bytes: Uint8Array,
-  declaredType: SupportedType
-): SupportedType {
-  const sniffed = inferTypeFromBytes(bytes)
-
-  if (declaredType === "doc" && sniffed === "docx") return "docx"
-  if (declaredType === "docx" && sniffed === "doc") return "doc"
-
-  if (sniffed && sniffed !== declaredType) {
-    if (sniffed === "pdf" || sniffed === "xlsx" || sniffed === "docx") {
-      return sniffed
+  // Search only the ZIP directory, never arbitrary compressed payload text.
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const start = Math.max(0, bytes.length - 22 - 65535)
+  for (let end = bytes.length - 22; end >= start; end--) {
+    if (
+      view.getUint32(end, true) !== 0x06054b50 ||
+      end + 22 + view.getUint16(end + 20, true) !== bytes.length
+    )
+      continue
+    let offset = view.getUint32(end + 16, true)
+    // ZIP64 archives can carry a 64-bit directory offset even for small files.
+    if (
+      offset === 0xffffffff &&
+      end >= 20 &&
+      view.getUint32(end - 20, true) === 0x07064b50
+    ) {
+      const record = Number(view.getBigUint64(end - 12, true))
+      if (record + 56 > end || view.getUint32(record, true) !== 0x06064b50)
+        return ""
+      offset = Number(view.getBigUint64(record + 48, true))
     }
+    const decoder = new TextDecoder()
+    while (offset + 46 <= end && view.getUint32(offset, true) === 0x02014b50) {
+      const length = view.getUint16(offset + 28, true)
+      const next =
+        offset +
+        46 +
+        length +
+        view.getUint16(offset + 30, true) +
+        view.getUint16(offset + 32, true)
+      if (next > end) return ""
+      if (
+        length === "xl/workbook.xml".length ||
+        length === "word/document.xml".length
+      ) {
+        const path = decoder
+          .decode(bytes.subarray(offset + 46, offset + 46 + length))
+          .toLowerCase()
+        if (path === "word/document.xml") return "docx"
+        if (path === "xl/workbook.xml") return "xlsx"
+      }
+      offset = next
+    }
+    break
   }
-
-  if (declaredType === "doc" && matchMagic(bytes, ZIP_MAGIC)) {
-    const zipType = inferZipOfficeType(bytes)
-    if (zipType === "docx") return "docx"
-  }
-
-  return declaredType
+  return ""
 }
 
 export function alignNameWithType(name: string, type: SupportedType): string {
-  const decoded = sanitizeFilename(decodeFilename(name))
+  const decoded = sanitizeFilename(name)
   const stem = decoded.replace(/\.[^.]+$/, "") || "document"
   return `${stem}.${type}`
 }
@@ -276,8 +260,19 @@ export function alignNameWithType(name: string, type: SupportedType): string {
 export function inferTypeFromBytes(bytes: Uint8Array): SupportedType | "" {
   if (matchMagic(bytes, PDF_MAGIC)) return "pdf"
   if (matchMagic(bytes, ZIP_MAGIC)) return inferZipOfficeType(bytes)
-  if (isRtfDocument(bytes)) return "doc"
-  if (matchMagic(bytes, OLE_MAGIC)) return inferOleOfficeType(bytes) || "doc"
+  if (matchMagic(bytes, OLE_MAGIC)) {
+    // OLE directory entries are 128 bytes, names are null-terminated UTF-16LE.
+    const stream = "WordDocument\0"
+    for (let i = 512; i + 128 <= bytes.length; i += 128) {
+      if (bytes[i] !== 87 || bytes[i + 66] !== 2) continue
+      if (
+        new TextDecoder("utf-16le").decode(
+          bytes.subarray(i, i + stream.length * 2)
+        ) === stream
+      )
+        return "doc"
+    }
+  }
   return ""
 }
 
@@ -285,25 +280,7 @@ export function validateFileBytes(
   bytes: Uint8Array,
   type: SupportedType
 ): boolean {
-  if (type === "pdf") return matchMagic(bytes, PDF_MAGIC)
-
-  if (type === "doc") {
-    if (matchMagic(bytes, ZIP_MAGIC) && inferZipOfficeType(bytes) === "docx") {
-      return true
-    }
-    if (isRtfDocument(bytes)) return true
-    if (matchMagic(bytes, OLE_MAGIC)) return true
-    return false
-  }
-
-  if (type === "docx" || type === "xlsx") {
-    if (!matchMagic(bytes, ZIP_MAGIC)) return false
-    const sniffed = inferZipOfficeType(bytes)
-    if (sniffed && sniffed !== type) return false
-    return true
-  }
-
-  return false
+  return inferTypeFromBytes(bytes) === type
 }
 
 export function createTypedBlob(
@@ -341,57 +318,58 @@ export async function fetchRemoteFile(
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
 
   let response: Response
+  let buffer: ArrayBuffer
   try {
     response = await fetch(safeUrl, {
       credentials: "include",
       redirect: "follow",
       signal: controller.signal
     })
-  } catch (err) {
-    if (err instanceof Error && err.name === "AbortError") {
-      throw te("error_downloadTimeout")
+    if (!response.ok) throw te("error_httpStatus", String(response.status))
+    if (isHtmlResponse(response.headers.get("Content-Type")))
+      throw te("error_htmlResponse")
+    const length = Number(response.headers.get("Content-Length"))
+    if (length > MAX_FILE_SIZE) assertFileSize(length)
+    const reader = response.body?.getReader()
+    if (!reader) throw te("error_fileEmpty")
+    const chunks: Uint8Array[] = []
+    let size = 0
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_FILE_SIZE) assertFileSize(size)
+      chunks.push(value)
     }
-    throw te("error_networkFailed")
+    assertFileSize(size)
+    const data = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) {
+      data.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    buffer = data.buffer
+  } catch (err) {
+    if (controller.signal.aborted) throw te("error_downloadTimeout")
+    controller.abort()
+    if (err instanceof TypeError) throw te("error_networkFailed")
+    throw err
   } finally {
     clearTimeout(timeoutId)
   }
-
-  if (!response.ok) {
-    throw te("error_httpStatus", String(response.status))
-  }
-
   const contentType = response.headers.get("Content-Type")
-  if (isHtmlResponse(contentType)) {
-    throw te("error_htmlResponse")
-  }
-
-  const buffer = await response.arrayBuffer()
-  assertFileSize(buffer.byteLength)
 
   const bytes = new Uint8Array(buffer)
   const headerName = parseFilenameFromDisposition(
     response.headers.get("Content-Disposition")
   )
 
-  let name = sanitizeFilename(decodeFilename(headerName || fallbackName))
-  let type = resolveFileType(name, fallbackType, contentType || "")
-
+  const name = sanitizeFilename(headerName || fallbackName)
+  const type = inferTypeFromBytes(bytes)
   if (!type) {
-    const inferred = inferTypeFromBytes(bytes)
-    if (inferred) type = inferred
-  }
-
-  if (!type) {
-    throw te("error_formatUnknown")
-  }
-
-  name = resolveDisplayName(name, type, safeUrl)
-
-  type = reconcileFileType(bytes, type)
-  name = alignNameWithType(name, type)
-
-  if (!validateFileBytes(bytes, type)) {
-    throw te("error_fileTypeMismatch", type.toUpperCase())
+    const hint = resolveFileType(name, fallbackType, contentType || "")
+    if (!hint) throw te("error_formatUnknown")
+    throw te("error_fileTypeMismatch", hint.toUpperCase())
   }
 
   return {
@@ -400,7 +378,7 @@ export async function fetchRemoteFile(
       name,
       type,
       safeUrl,
-      extractFilenameFromText(fallbackName) ||
+      (extractFilenameFromText(fallbackName) || "").trim() ||
         (!isGarbageFilename(fallbackName) ? fallbackName : "")
     ),
     type,
@@ -418,25 +396,31 @@ export interface PendingPreviewPayload {
 }
 
 export async function storePendingPreview(
-  payload: PendingPreviewPayload
+  payload: PendingPreviewPayload,
+  key = PENDING_PREVIEW_KEY
 ): Promise<void> {
   const safe: PendingPreviewPayload = {
     url: validateRemoteUrl(payload.url),
     name: sanitizeFilename(decodeFilename(payload.name)),
     type: payload.type
   }
-  await chrome.storage.session.set({ [PENDING_PREVIEW_KEY]: safe })
+  await chrome.storage.session.set({ [key]: safe })
 }
 
-export async function consumePendingPreview(): Promise<PendingPreviewPayload | null> {
-  const result = await chrome.storage.session.get(PENDING_PREVIEW_KEY)
-  const payload = result[PENDING_PREVIEW_KEY] as
-    | PendingPreviewPayload
-    | undefined
+export async function consumePendingPreview(
+  key = PENDING_PREVIEW_KEY
+): Promise<PendingPreviewPayload | null> {
+  if (
+    key !== PENDING_PREVIEW_KEY &&
+    !/^directpreview_pending_capture_[a-f0-9-]{36}$/.test(key)
+  )
+    return null
+  const result = await chrome.storage.session.get(key)
+  const payload = result[key] as PendingPreviewPayload | undefined
 
   if (!payload?.url) return null
 
-  await chrome.storage.session.remove(PENDING_PREVIEW_KEY)
+  await chrome.storage.session.remove(key)
 
   try {
     return {

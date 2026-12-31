@@ -20,12 +20,14 @@ export function countTextMatches(text: string, query: string): number {
  */
 export function clearDomHighlights(root: HTMLElement): void {
   const marks = root.querySelectorAll("mark.dp-search-hit")
+  const parents = new Set<Node>()
   marks.forEach((mark) => {
     const parent = mark.parentNode
     if (!parent) return
     parent.replaceChild(document.createTextNode(mark.textContent || ""), mark)
-    parent.normalize()
+    parents.add(parent)
   })
+  parents.forEach((node) => node.normalize())
 }
 
 /**
@@ -95,12 +97,19 @@ export function setActiveDomHighlight(
   root: HTMLElement,
   index: number
 ): HTMLElement | null {
-  const marks = root.querySelectorAll<HTMLElement>("mark.dp-search-hit")
-  marks.forEach((mark) => mark.classList.remove("dp-search-hit-active"))
-  if (index < 0 || index >= marks.length) return null
-  const active = marks[index]
+  root
+    .querySelector(".dp-search-hit-active")
+    ?.classList.remove("dp-search-hit-active")
+  const active = root.querySelector<HTMLElement>(
+    'mark.dp-search-hit[data-search-index="' + index + '"]'
+  )
+  if (!active) return null
   active.classList.add("dp-search-hit-active")
-  active.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" })
+  active.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+    inline: "nearest"
+  })
   return active
 }
 

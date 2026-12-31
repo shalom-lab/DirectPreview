@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - Aperçu instantané de documents",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Prévisualisez Office/PDF dans le navigateur avec historique local IndexedDB.",
+    "message": "Cliquez sur l’œil pour lire vos PDF et fichiers Word ou Excel. Recherchez du texte et retrouvez vos fichiers en local.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "Données",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "Aperçu",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "Déposez un fichier ici",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "Ou cliquez sur l’œil à côté du lien du document",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "Ouvrir des fichiers",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "Récents",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "Favoris",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "Retirer des favoris",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "Tous les formats",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "Plus récents",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "Nom",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "Plus volumineux",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "Stockage local",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "Filtrer et trier",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "Barre latérale",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "Supprimer les $COUNT$ fichiers sélectionnés ? Action irréversible.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "Déposez pour afficher",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "Fichiers supprimés",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "Fermer",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "Ouverture…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "Aucun favori",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "Nouvelle catégorie",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "Échec de l’enregistrement. Réessayez.",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "Mettre une étoile sur GitHub",
+    "description": "GitHub star link"
   }
 }

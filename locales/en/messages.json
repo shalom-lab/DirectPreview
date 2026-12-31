@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - Instant Document Preview",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Preview Office/PDF documents in the browser with local history archive via IndexedDB.",
+    "message": "Click the eye beside a link to preview PDFs, Word files and Excel sheets. Search, filter and reopen files from local history.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -461,14 +461,6 @@
     "message": "Italiano",
     "description": "Italian"
   },
-  "settings_github_title": {
-    "message": "Open Source",
-    "description": "GitHub footer title"
-  },
-  "settings_github_hint": {
-    "message": "Enjoy DirectPreview? A GitHub star helps a lot",
-    "description": "GitHub footer hint"
-  },
   "settings_star_cta": {
     "message": "Star on GitHub",
     "description": "GitHub star CTA"
@@ -612,5 +604,99 @@
   "settings_tab_data": {
     "message": "Data",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "Document preview",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "Drop a file to preview",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "Or click the eye next to a document link on the web",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "Open files",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "Recent files",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "Favorites",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "Remove from favorites",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "All formats",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "Newest first",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "Name",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "Largest first",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "Local storage",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "Filter and sort",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "Toggle sidebar",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "Delete $COUNT$ selected files? This cannot be undone.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "Drop to preview",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "Files deleted",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "Close",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "Opening…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "No favorites yet",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "New category",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "Could not save. Try again.",
+    "description": "saveFailed"
   }
 }

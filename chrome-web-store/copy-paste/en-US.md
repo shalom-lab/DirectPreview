@@ -1,67 +1,6 @@
-# Chrome Web Store — copy-paste fields
+# DirectPreview publishing notes
 
-Map each block below to **Developer Dashboard → Store listing**.
-
----
-
-## Text fields
-
-| Dashboard field | Value |
-|-----------------|-------|
-| **Title** | DirectPreview |
-| **Summary** (max 132 chars) | Preview Office & PDF links instantly—click the eye beside downloads. Local archive, Excel tools, eye-care themes. |
-| **Category** | Productivity |
-| **Language** | English |
-| **Official URL / Homepage** | https://github.com/shalom-lab/DirectPreview |
-| **Support URL** (optional) | https://github.com/shalom-lab/DirectPreview/issues |
-
-### Detailed description (paste into “Description”)
-
-DirectPreview lets you **preview Office and PDF documents on the web without downloading them first**. An eye button appears beside supported links; the original download link keeps working as usual.
-
-**Why install it**
-
-- Click the **eye** next to document links for instant preview — no temp files, no download dialog for a quick look
-- Supported: **xlsx**, **docx**, **doc**, **pdf** (auto-detects legacy `.doc` vs `.docx`)
-- Files are archived **locally** in IndexedDB (up to 200) so you can reopen, rename, delete, or batch-export later
-- Excel: search, column filter, sort, A/B/C headers
-- PDF: page flip **or** continuous scroll
-- Eye-care themes (default / green / warm yellow / soft blue) plus a dotted canvas
-- UI in **10 languages**
-
-**How to use**
-
-1. Open the extension dashboard from the toolbar icon
-2. On any page, click the eye beside a document link — or drag / import a local file
-3. Open Settings (gear) to switch language and theme
-
-**Privacy**
-
-Captured documents stay on your device. DirectPreview does not upload your files to developer servers.
-
-**Open source:** https://github.com/shalom-lab/DirectPreview
-
----
-
-## Image assets
-
-| Asset | Size | Source |
-|-------|------|--------|
-| Store icon | 128 × 128 | `icons/icon128.png` |
-| Screenshots (1–5) | 1280 × 800 | `screenshots/*.html` → Download PNG |
-| Small promo tile | 440 × 280 | `promo/small-tile.html` |
-| Marquee promo tile | 1400 × 560 | `promo/marquee-tile.html` |
-
-**Suggested screenshot order**
-
-1. `01-eye-preview-1280x800.png` — **lead with eye preview**
-2. `02-dashboard-1280x800.png` — local archive
-3. `03-formats-1280x800.png` — Excel / PDF / Word
-4. `04-overview-1280x800.png` — feature summary
-
-Export: open each page from `index.html` → **⬇ Download PNG** (24-bit PNG, no alpha).
-
----
+Use only the text in [en-US.txt](en-US.txt) or [zh-CN.txt](zh-CN.txt) as the public description. See the [asset guide](../README.md) for screenshots. The rest of this file is for the developer dashboard's separate privacy fields.
 
 ## Privacy practices
 

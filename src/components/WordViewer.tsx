@@ -5,18 +5,17 @@ import { DocxViewer } from "~components/DocxViewer"
 
 interface WordViewerProps {
   blob: Blob
-  /** 保留入参以兼容调用方；实际统一先试 docx，失败再回退文本 */
+  /** Some older downloads use .doc for OOXML files. */
   declaredType?: "doc" | "docx"
 }
 
-export function WordViewer({ blob }: WordViewerProps) {
+export function WordViewer({ blob, declaredType }: WordViewerProps) {
   const [failedBlob, setFailedBlob] = useState<Blob | null>(null)
 
+  if (declaredType === "docx") return <DocxViewer blob={blob} />
   if (failedBlob === blob) {
     return <DocViewer blob={blob} />
   }
 
-  return (
-    <DocxViewer blob={blob} onError={() => setFailedBlob(blob)} />
-  )
+  return <DocxViewer blob={blob} onError={() => setFailedBlob(blob)} />
 }

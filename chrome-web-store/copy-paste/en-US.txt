@@ -1,0 +1,14 @@
+Click the eye beside a document link to read the file in Chrome before you decide whether to save it. The original link still works. You can also drag files from your computer into the preview tab.
+
+Read and search
+• PDF — Scroll through a report, turn pages, jump to a page number or search for text.
+• Excel (.xlsx) — Search across columns, filter values and sort by multiple columns. Click a cell to read its full contents.
+• Word (.docx and .doc) — Find a phrase and jump between matches. Legacy .doc files open as text.
+
+Pick up where you left off
+Star, rename or categorize files. Search by name, filter by format and download several files as a ZIP. Return to a recently viewed sheet in the same tab to resume with your filters, sorting and scroll position.
+
+Files and privacy
+When you click preview, DirectPreview fetches the file from the original site. Documents and up to 200 recent entries stay in local browser storage. Delete individual entries, clear your history or exclude specific sites in Settings. DirectPreview does not send your files to the developer’s servers.
+
+Files can be up to 100 MB each. Some links that require sign-in or use custom download scripts may not support previews.

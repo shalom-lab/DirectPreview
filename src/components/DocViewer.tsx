@@ -3,10 +3,7 @@ import WordExtractor from "word-extractor"
 
 import { DocumentSearchBar } from "~components/DocumentSearchBar"
 import { t } from "~utils/i18n"
-import {
-  countTextMatches,
-  splitHighlightSegments
-} from "~utils/text-highlight"
+import { countTextMatches, splitHighlightSegments } from "~utils/text-highlight"
 
 interface DocViewerProps {
   blob: Blob
@@ -38,7 +35,7 @@ export function DocViewer({ blob }: DocViewerProps) {
         setActiveIndex(0)
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("doc_parseFailed"))
+          setError(t("doc_parseFailed"))
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -81,9 +78,7 @@ export function DocViewer({ blob }: DocViewerProps) {
   }
 
   if (loading) {
-    return (
-      <div className="text-slate-400 text-sm">{t("doc_parsing")}</div>
-    )
+    return <div className="text-slate-400 text-sm">{t("doc_parsing")}</div>
   }
 
   return (

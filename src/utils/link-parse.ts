@@ -1,22 +1,10 @@
-import {
-  extractFilenameFromText,
-  getFileExtension,
-  resolveFileType,
-  type SupportedType
-} from "~utils/file"
+import type { SupportedType } from "~utils/file"
 
-export const SUPPORTED_EXT_RE = /\.(xlsx|docx|doc|pdf)(\?|#|$)/i
-const DOC_EXT_ONLY_RE = /\.(xlsx|docx|doc|pdf)$/i
-
-const GENERIC_TEXT_RE =
-  /^(下载|download|点击下载|查看|预览|附件|文件|点击|打开|save|open|更多)$/i
-
-const DOWNLOAD_PATH_RE =
-  /\/(download|downloads|attachment|attachments|file|files|export|getfile|downfile|doc|docs|resource|resources|uploads?)(\/|$)/i
-
-const PAGE_EXT_RE = /\.(html?|php|asp|aspx|jsp|jspx|cgi|do|action|vue)(\?|#|$)/i
-
-const FILENAME_QUERY_KEYS = [
+const DOC = /\.(xlsx|docx|doc|pdf)$/i
+const DOWNLOAD_PATH =
+  /\/(downloads?|attachments?|files?|export|getfile|downfile|docs?|resources?|uploads?)(\/|$)/i
+const PAGE = /\.(html?|php|asp|aspx|jsp|jspx|cgi|do|action|vue)$/i
+const NAME_KEYS = [
   "filename",
   "file",
   "name",
@@ -24,183 +12,66 @@ const FILENAME_QUERY_KEYS = [
   "attname",
   "attach",
   "fn",
-  "savedownload"
+  "savedownload",
+  "response-content-disposition"
 ]
 
-export { extractFilenameFromText }
-
-function normalizeText(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim()
-}
-
-/** URL 路径或 query 中是否指向文档文件 */
-export function hrefPointsToDocument(href: string): boolean {
-  if (!href || SUPPORTED_EXT_RE.test(href.split("#")[0])) {
-    return SUPPORTED_EXT_RE.test(href)
-  }
-
-  try {
-    const url = new URL(href)
-    const path = decodeURIComponent(url.pathname)
-
-    if (SUPPORTED_EXT_RE.test(path)) return true
-
-    for (const key of FILENAME_QUERY_KEYS) {
-      const value = url.searchParams.get(key)
-      if (!value) continue
-      const decoded = decodeURIComponent(value)
-      if (SUPPORTED_EXT_RE.test(decoded) || extractFilenameFromText(decoded)) {
-        return true
-      }
-    }
-  } catch {
-    return false
-  }
-
-  return false
-}
-
-/** 是否处于「下载/附件」语义上下文 */
-function hasDownloadContext(anchor: HTMLAnchorElement, href: string): boolean {
-  if (anchor.hasAttribute("download")) return true
-
-  try {
-    const url = new URL(href)
-    if (DOWNLOAD_PATH_RE.test(url.pathname)) return true
-    if (
-      url.searchParams.has("download") ||
-      url.searchParams.has("attachment") ||
-      url.searchParams.has("response-content-disposition")
-    ) {
-      return true
-    }
-  } catch {
-    return false
-  }
-
-  return /response-content-disposition|content-disposition=attachment/i.test(href)
-}
-
-function isObviousPageLink(href: string): boolean {
-  try {
-    const url = new URL(href)
-    return (
-      PAGE_EXT_RE.test(url.pathname) && !hrefPointsToDocument(href)
-    )
-  } catch {
-    return false
-  }
-}
-
-function getExplicitFilename(anchor: HTMLAnchorElement): string | null {
-  const downloadAttr = anchor.getAttribute("download")?.trim()
-  if (downloadAttr && !GENERIC_TEXT_RE.test(downloadAttr)) {
-    const name = normalizeText(downloadAttr)
-    if (DOC_EXT_ONLY_RE.test(name) || extractFilenameFromText(name)) return name
-  }
-
-  const text = normalizeText(anchor.innerText || anchor.textContent || "")
-  if (text) {
-    const fromText = extractFilenameFromText(text)
-    if (fromText) return fromText
-    if (DOC_EXT_ONLY_RE.test(text) && !GENERIC_TEXT_RE.test(text)) return text
-  }
-
-  const title = anchor.getAttribute("title")?.trim()
-  if (title && !GENERIC_TEXT_RE.test(title)) {
-    const fromTitle = extractFilenameFromText(title)
-    if (fromTitle) return fromTitle
-    if (DOC_EXT_ONLY_RE.test(title)) return title
-  }
-
-  return null
-}
-
-/** 严格判断：仅对文件下载链接返回 true（用于展示眼睛图标） */
-export function isFileDownloadLink(anchor: HTMLAnchorElement): boolean {
-  const href = anchor.href
-
-  if (
-    !href ||
-    href.startsWith("javascript:") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("tel:") ||
-    href === "#"
-  ) {
-    return false
-  }
-
-  if (isObviousPageLink(href)) return false
-
-  const hrefIsDoc = hrefPointsToDocument(href)
-  const downloadContext = hasDownloadContext(anchor, href)
-  const explicitName = getExplicitFilename(anchor)
-
-  const text = normalizeText(anchor.innerText || anchor.textContent || "")
-  if (text.length > 150 && !explicitName) return false
-
-  // 1. URL 直接指向文档文件
-  if (hrefIsDoc) return true
-
-  // 2. download 属性 + 可识别的文档名
-  if (anchor.hasAttribute("download") && explicitName) return true
-
-  // 3. 下载/附件路径 + 链接文字含明确文件名
-  if (downloadContext && explicitName) return true
-
-  // 4. 链接文字含明确文件名，且 URL 带文档扩展名或处于下载上下文
-  if (explicitName && !isObviousPageLink(href)) {
-    if (downloadContext || hrefIsDoc) return true
-    const hrefExt = getFileExtension(href)
-    if (["xlsx", "docx", "doc", "pdf"].includes(hrefExt)) return true
-  }
-
-  return false
-}
-
-/** @deprecated 使用 isFileDownloadLink */
-export function isLikelyDocumentLink(anchor: HTMLAnchorElement): boolean {
-  return isFileDownloadLink(anchor)
-}
-
-export function extractLinkLabel(anchor: HTMLAnchorElement): string | null {
-  const explicit = getExplicitFilename(anchor)
-  if (explicit) return explicit
-
-  const href = anchor.href
-  if (hrefPointsToDocument(href)) {
-    try {
-      const url = new URL(href)
-      const segment = decodeURIComponent(url.pathname.split("/").pop() || "")
-      if (SUPPORTED_EXT_RE.test(segment)) return segment
-
-      for (const key of FILENAME_QUERY_KEYS) {
-        const value = url.searchParams.get(key)
-        if (!value) continue
-        const decoded = decodeURIComponent(value)
-        const embedded = extractFilenameFromText(decoded)
-        if (embedded) return embedded
-        if (DOC_EXT_ONLY_RE.test(decoded)) return decoded
-      }
-    } catch {
-      // fall through
-    }
-  }
-
-  const downloadAttr = anchor.getAttribute("download")?.trim()
-  if (downloadAttr && !GENERIC_TEXT_RE.test(downloadAttr)) {
-    return normalizeText(downloadAttr)
-  }
-
-  return null
-}
-
-export function resolveLinkType(
-  anchor: HTMLAnchorElement,
-  label: string
-): SupportedType | "" {
+export function extractFilenameFromText(text: string): string | null {
+  const trimmed = text.trim()
+  if (!/\.(xlsx|docx|doc|pdf)\b/i.test(trimmed)) return null
+  if (DOC.test(trimmed) && !/[/\\<>:"|?*]/.test(trimmed)) return trimmed
   return (
-    resolveFileType(label, "", "") ||
-    resolveFileType(anchor.href, getFileExtension(anchor.href), "")
+    trimmed.match(/([^\s/\\<>:"|?*]+\.(xlsx|docx|doc|pdf))\b/i)?.[1] ?? null
   )
+}
+
+function decode(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+export function parseDocumentLink(anchor: HTMLAnchorElement) {
+  const raw = anchor.getAttribute("href")?.trim()
+  if (!raw || raw.startsWith("#") || !/^https?:$/.test(anchor.protocol)) return
+  const path = anchor.pathname
+  let filename = decode(path.slice(path.lastIndexOf("/") + 1))
+  const params = anchor.search ? new URLSearchParams(anchor.search) : null
+  if (!DOC.test(filename)) {
+    filename = ""
+    if (params)
+      for (const key of NAME_KEYS) {
+        const value = params.get(key)
+        if (!value) continue
+        filename = extractFilenameFromText(decode(value)) || ""
+        if (filename) break
+      }
+  }
+  const downloadName = extractFilenameFromText(anchor.download)
+  if (
+    !filename &&
+    !downloadName &&
+    (PAGE.test(path) ||
+      !(
+        anchor.hasAttribute("download") ||
+        DOWNLOAD_PATH.test(path) ||
+        params?.has("download") ||
+        params?.has("attachment") ||
+        params?.has("response-content-disposition")
+      ))
+  )
+    return
+
+  // textContent avoids synchronous layout while walking a large link list.
+  const text = (anchor.textContent || "").replace(/\s+/g, " ").trim()
+  const explicit =
+    downloadName ||
+    extractFilenameFromText(text) ||
+    extractFilenameFromText(anchor.title)
+  if (text.length > 150 && !explicit) return
+  const name = explicit || filename
+  const type = name.match(DOC)?.[1].toLowerCase() as SupportedType | undefined
+  if (type) return { url: anchor.href, name, type }
 }

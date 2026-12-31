@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - Visualização instantânea de documentos",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Visualize Office/PDF no navegador com histórico local no IndexedDB.",
+    "message": "Clique no ícone de olho para ver arquivos PDF, Word e Excel. Busque texto, filtre tabelas e reabra arquivos no histórico local.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "Dados",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "Prévia",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "Solte um arquivo aqui",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "Ou clique no olho ao lado do link do documento",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "Abrir arquivos",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "Recentes",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "Favoritos",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "Remover dos favoritos",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "Todos os formatos",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "Mais recentes",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "Nome",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "Maiores",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "Armazenamento local",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "Filtrar e ordenar",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "Alternar barra lateral",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "Excluir os $COUNT$ arquivos selecionados? Ação irreversível.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "Solte para visualizar",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "Arquivos excluídos",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "Fechar",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "Abrindo…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "Nenhum favorito",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "Nova categoria",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "Falha ao salvar. Tente novamente.",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "Dê uma estrela no GitHub",
+    "description": "GitHub star link"
   }
 }

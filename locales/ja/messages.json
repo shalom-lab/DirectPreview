@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - ブラウザで文書を即時プレビュー",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Office/PDF をダウンロードせずブラウザでプレビュー。IndexedDB で履歴を保存。",
+    "message": "リンク横の目のアイコンから PDF・Word・Excel をプレビュー。文書の検索や表の絞り込みができ、端末の履歴から再び開けます。",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "データ",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "文書プレビュー",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "ファイルをドロップしてプレビュー",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "ウェブのリンク横の目のアイコンからも開けます",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "ファイルを開く",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "最近のファイル",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "お気に入り",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "お気に入りから削除",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "すべての形式",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "新しい順",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "名前順",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "大きい順",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "ローカル保存",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "絞り込みと並べ替え",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "サイドバー切替",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "選択した $COUNT$ 件を削除しますか？元に戻せません。",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "ドロップしてプレビュー",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "削除しました",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "閉じる",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "開いています…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "お気に入りはありません",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "新規カテゴリ",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "保存できませんでした。もう一度お試しください。",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "GitHub でスターを付ける",
+    "description": "GitHub star link"
   }
 }

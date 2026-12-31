@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview — мгновенный просмотр документов",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Просмотр Office/PDF в браузере с локальной историей в IndexedDB.",
+    "message": "Нажмите на значок глаза рядом со ссылкой, чтобы открыть PDF, Word или Excel. Поиск по тексту, фильтры и локальная история.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "Данные",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "Просмотр",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "Перетащите файл сюда",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "Или нажмите на глаз рядом со ссылкой на документ",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "Открыть файлы",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "Недавние",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "Избранное",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "Из избранного",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "Все форматы",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "Сначала новые",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "Имя",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "Сначала большие",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "На устройстве",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "Фильтр и порядок",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "Боковая панель",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "Удалить выбранные файлы ($COUNT$)? Это действие необратимо.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "Отпустите для просмотра",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "Файлы удалены",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "Закрыть",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "Открытие…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "Нет избранных файлов",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "Новая категория",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "Не удалось сохранить. Повторите попытку.",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "Поставить звезду на GitHub",
+    "description": "GitHub star link"
   }
 }

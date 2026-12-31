@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - 网页文档免下载即时预览",
+    "message": "DirectPreview",
     "description": "扩展名称"
   },
   "extDescription": {
-    "message": "拦截网页 Office/PDF 默认下载，提供免流即时预览与 IndexedDB 本地历史归档中心。",
+    "message": "点击网页文档链接旁的眼睛图标，直接预览 PDF、Word 和 Excel。搜索正文、筛选表格，随时从本机历史重新打开。",
     "description": "扩展描述"
   },
   "extShortName": {
@@ -32,7 +32,7 @@
     "description": "打开设置页"
   },
   "preview_filterPlaceholder": {
-    "message": "按文件名筛选...",
+    "message": "搜索文件名",
     "description": "侧边栏筛选框占位符"
   },
   "preview_selectAll": {
@@ -461,14 +461,6 @@
     "message": "Italiano",
     "description": "Italian"
   },
-  "settings_github_title": {
-    "message": "开源支持",
-    "description": "GitHub footer title"
-  },
-  "settings_github_hint": {
-    "message": "喜欢 DirectPreview？欢迎 Star 支持持续更新",
-    "description": "GitHub footer hint"
-  },
   "settings_star_cta": {
     "message": "在 GitHub 上 Star",
     "description": "GitHub star CTA"
@@ -506,11 +498,11 @@
     "description": "Categories saving"
   },
   "settings_eye_exclude": {
-    "message": "不嗅探的网站",
+    "message": "隐藏预览按钮的网站",
     "description": "Eye exclude sites title"
   },
   "settings_eye_exclude_hint": {
-    "message": "每行一个网址或域名。匹配的页面不会嗅探文档链接，也不会插入预览小眼睛。支持完整 URL 前缀，或仅域名（如 example.com）。",
+    "message": "每行输入一个域名或网址前缀。匹配的页面不会显示预览按钮。",
     "description": "Eye exclude hint"
   },
   "settings_eye_exclude_placeholder": {
@@ -542,7 +534,7 @@
     "description": "Category update failed"
   },
   "error_batchImportPartial": {
-    "message": "鎴愬姛瀵煎叆 $OK$ 涓紝澶辫触 $FAIL$ 涓細$DETAIL$",
+    "message": "成功导入 $OK$ 个，失败 $FAIL$ 个。$DETAIL$",
     "description": "批量导入部分失败",
     "placeholders": {
       "ok": {
@@ -606,11 +598,105 @@
     "description": "Settings tab categories"
   },
   "settings_tab_eye": {
-    "message": "嗅探",
+    "message": "网页预览",
     "description": "Settings tab eye exclude"
   },
   "settings_tab_data": {
     "message": "数据",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "文档预览",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "拖入文档，即刻预览",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "也可以点击网页链接旁的眼睛图标",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "打开文件",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "最近文件",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "收藏",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "取消收藏",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "全部格式",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "最新优先",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "按名称",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "最大优先",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "本地存储",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "筛选与排序",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "切换侧栏",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "删除所选的 $COUNT$ 个文件？删除后无法恢复。",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "松开即可预览",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "文件已删除",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "关闭",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "正在打开…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "尚未收藏文件",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "新建分类",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "保存失败，请重试",
+    "description": "saveFailed"
   }
 }

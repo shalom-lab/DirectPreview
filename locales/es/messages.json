@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - Vista previa instantánea de documentos",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Previsualiza Office/PDF en el navegador con historial local en IndexedDB.",
+    "message": "Pulsa el icono del ojo para ver archivos PDF, Word y Excel. Busca texto, filtra tablas y vuelve a abrirlos desde el historial local.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "Datos",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "Vista previa",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "Arrastra un archivo aquí",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "O pulsa el ojo junto al enlace del documento",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "Abrir archivos",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "Recientes",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "Favoritos",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "Quitar de favoritos",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "Todos los formatos",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "Más recientes",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "Nombre",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "Más grandes",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "Almacenamiento local",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "Filtrar y ordenar",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "Alternar barra lateral",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "¿Eliminar $COUNT$ archivos seleccionados? No se puede deshacer.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "Suelta para ver",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "Archivos eliminados",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "Cerrar",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "Abriendo…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "Sin favoritos",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "Nueva categoría",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "No se pudo guardar. Inténtalo de nuevo.",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "Dale una estrella en GitHub",
+    "description": "GitHub star link"
   }
 }

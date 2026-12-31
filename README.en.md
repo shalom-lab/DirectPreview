@@ -26,15 +26,17 @@
 - **Auto-detect**: Routes legacy `.doc` vs modern `.docx` correctly
 
 ### 🗂 Local archive
-- **IndexedDB history**: Up to 200 items — filter, rename, delete
+- **Local history** retains the latest 200 files, including favorites. Filter by category or format and sort by date, name or size.
 - **Batch export**: Instant blob download or re-fetch from the source URL
 
 ### 📊 Excel power
+- Return to a recent sheet in the same tab to restore search, filters, sorting and scroll position. The tab caches up to six sheets with an estimated combined size of 32 MiB. Reloading clears this cache.
+- Search scrolls horizontally to the first match. Press Esc or use the close button to dismiss cell details.
 - **Search & filters**: Global search, column filter, and sort
-- **A/B/C headers**: Fixed column letters for a spreadsheet feel
+- **Large sheets** use a background worker and render visible cells. Click a cell to read its full value. Shift-click headers to sort by multiple columns.
 
 ### 📄 PDF reading
-- **Paged navigation**: Previous / next page controls
+- **Page navigation** supports direct jumps by page number in both modes.
 - **Continuous scroll**: Optional vertical scroll through all pages
 
 ### 🎨 Themes & languages
@@ -74,7 +76,7 @@
 
 1. Search, select, or rename items in the left history list
 2. Download one file or batch-export selected items
-3. Settings page for language and eye-care themes
+3. Open settings without leaving your file. Use Ctrl/Cmd + O to open files, Ctrl/Cmd + K to search history and Ctrl/Cmd + F to find text in the viewer.
 
 ## 🛠️ Development
 

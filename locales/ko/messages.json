@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "DirectPreview - 즉시 문서 미리보기",
+    "message": "DirectPreview",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Office/PDF를 브라우저에서 미리보고 IndexedDB로 기록을 보관합니다.",
+    "message": "링크 옆 눈 아이콘으로 PDF, Word, Excel 파일을 미리 보세요. 본문 검색과 표 필터링을 지원하며 기기 내 기록에서 다시 열 수 있습니다.",
     "description": "Extension description"
   },
   "extShortName": {
@@ -600,5 +600,103 @@
   "settings_tab_data": {
     "message": "데이터",
     "description": "Settings tab data"
+  },
+  "library_workspace": {
+    "message": "문서 미리보기",
+    "description": "workspace"
+  },
+  "library_drop": {
+    "message": "파일을 끌어다 놓으세요",
+    "description": "drop"
+  },
+  "library_hint": {
+    "message": "또는 웹 문서 링크 옆의 눈 아이콘을 클릭하세요",
+    "description": "hint"
+  },
+  "library_open": {
+    "message": "파일 열기",
+    "description": "open"
+  },
+  "library_recent": {
+    "message": "최근 파일",
+    "description": "recent"
+  },
+  "library_favorites": {
+    "message": "즐겨찾기",
+    "description": "favorites"
+  },
+  "library_unfavorite": {
+    "message": "즐겨찾기에서 삭제",
+    "description": "unfavorite"
+  },
+  "library_formats": {
+    "message": "모든 형식",
+    "description": "formats"
+  },
+  "library_newest": {
+    "message": "최신순",
+    "description": "newest"
+  },
+  "library_name": {
+    "message": "이름순",
+    "description": "name"
+  },
+  "library_largest": {
+    "message": "크기순",
+    "description": "largest"
+  },
+  "library_local": {
+    "message": "로컬 저장소",
+    "description": "local"
+  },
+  "library_filters": {
+    "message": "필터 및 정렬",
+    "description": "filters"
+  },
+  "library_sidebar": {
+    "message": "사이드바 전환",
+    "description": "sidebar"
+  },
+  "library_deleteMany": {
+    "message": "선택한 파일 $COUNT$개를 삭제할까요? 복구할 수 없습니다.",
+    "description": "deleteMany",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "library_release": {
+    "message": "놓아서 미리보기",
+    "description": "release"
+  },
+  "library_deleted": {
+    "message": "삭제됨",
+    "description": "deleted"
+  },
+  "library_close": {
+    "message": "닫기",
+    "description": "close"
+  },
+  "library_opening": {
+    "message": "여는 중…",
+    "description": "opening"
+  },
+  "library_noFavorites": {
+    "message": "즐겨찾기 없음",
+    "description": "noFavorites"
+  },
+  "library_newCategory": {
+    "message": "새 카테고리",
+    "description": "newCategory"
+  },
+  "library_saveFailed": {
+    "message": "저장 실패. 다시 시도하세요.",
+    "description": "saveFailed"
+  },
+  "settings_star_cta": {
+    "message": "GitHub에서 별표 표시",
+    "description": "GitHub star link"
   }
 }

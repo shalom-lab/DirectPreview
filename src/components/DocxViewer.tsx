@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react"
 import { renderAsync } from "docx-preview"
+import React, { useEffect, useRef, useState } from "react"
 
 import { DocumentSearchBar } from "~components/DocumentSearchBar"
 import { validateFileBytes } from "~utils/file"
@@ -49,13 +49,11 @@ export function DocxViewer({ blob, onError }: DocxViewerProps) {
           throw te("docx_invalid")
         }
 
-        const typedBlob = new Blob([buffer], {
-          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        })
-
-        await renderAsync(typedBlob, container, undefined, {
+        if (cancelled) return
+        await renderAsync(buffer, container, undefined, {
           className: "docx",
           inWrapper: true,
+          renderAltChunks: false,
           ignoreWidth: false,
           ignoreHeight: false,
           breakPages: true,
@@ -73,8 +71,7 @@ export function DocxViewer({ blob, onError }: DocxViewerProps) {
         }
       } catch (err) {
         if (cancelled) return
-        const message =
-          err instanceof Error ? err.message : t("docx_parseFailed")
+        const message = t("docx_parseFailed")
         if (onErrorRef.current) {
           onErrorRef.current(message)
           return

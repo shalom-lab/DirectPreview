@@ -12,6 +12,7 @@ import {
   DEFAULT_SETTINGS,
   loadSettings,
   saveSettings,
+  SETTINGS_STORAGE_KEY,
   themeToCssVars,
   type AppSettings,
   type LocaleId,
@@ -47,13 +48,22 @@ export function AppSettingsProvider({
   useEffect(() => {
     let active = true
 
-    loadSettings().then((loaded) => {
+    const refresh = async () => {
+      const loaded = await loadSettings()
       if (!active) return
       setSettings(loaded)
       setLocaleOverride(loaded.locale)
       applyThemeToDocument(loaded.theme)
       setReady(true)
-    })
+    }
+    const changed = (
+      changes: Record<string, chrome.storage.StorageChange>,
+      area: string
+    ) => {
+      if (area === "local" && changes[SETTINGS_STORAGE_KEY]) void refresh()
+    }
+    void refresh()
+    chrome.storage.onChanged.addListener(changed)
 
     const unsubscribe = subscribeLocale(() => {
       setLocaleVersion((value) => value + 1)
@@ -61,6 +71,7 @@ export function AppSettingsProvider({
 
     return () => {
       active = false
+      chrome.storage.onChanged.removeListener(changed)
       unsubscribe()
     }
   }, [])
@@ -73,10 +84,9 @@ export function AppSettingsProvider({
   const updateSettings = useCallback(
     async (patch: Partial<AppSettings>) => {
       const next = { ...settings, ...patch }
+      await saveSettings(next)
       setSettings(next)
       setLocaleOverride(next.locale)
-      await saveSettings(next)
-      setLocaleVersion((value) => value + 1)
     },
     [settings]
   )
@@ -104,10 +114,6 @@ export function useAppSettings(): AppSettingsContextValue {
     throw new Error("useAppSettings must be used within AppSettingsProvider")
   }
   return context
-}
-
-export function openSettingsPage(): void {
-  window.location.href = chrome.runtime.getURL("tabs/settings.html")
 }
 
 export function openDashboardPage(): void {

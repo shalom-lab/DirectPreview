@@ -47,7 +47,7 @@ export const THEMES: Record<ThemeId, ThemeTokens> = {
     surfaceMuted: "#f1f5f9",
     dotColor: "#cbd5e1",
     text: "#1e293b",
-    textMuted: "#94a3b8",
+    textMuted: "#64748b",
     border: "#e2e8f0"
   },
   "eye-green": {
@@ -59,7 +59,7 @@ export const THEMES: Record<ThemeId, ThemeTokens> = {
     surfaceMuted: "#e8f3ec",
     dotColor: "#a8c9b4",
     text: "#2d4a38",
-    textMuted: "#6b8f7a",
+    textMuted: "#50705d",
     border: "#c5dccf"
   },
   "eye-yellow": {
@@ -71,7 +71,7 @@ export const THEMES: Record<ThemeId, ThemeTokens> = {
     surfaceMuted: "#f0ead8",
     dotColor: "#d4c9a8",
     text: "#4a4435",
-    textMuted: "#8a8270",
+    textMuted: "#72664d",
     border: "#e0d5bc"
   },
   "eye-blue": {
@@ -83,7 +83,7 @@ export const THEMES: Record<ThemeId, ThemeTokens> = {
     surfaceMuted: "#e8eff7",
     dotColor: "#b8c9dc",
     text: "#2c3e50",
-    textMuted: "#6b7f94",
+    textMuted: "#526980",
     border: "#cdd9e8"
   }
 }

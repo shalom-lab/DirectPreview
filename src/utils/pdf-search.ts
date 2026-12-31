@@ -1,9 +1,6 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist"
 
-import {
-  escapeRegExp,
-  normalizeSearchQuery
-} from "~utils/text-highlight"
+import { escapeRegExp, normalizeSearchQuery } from "~utils/text-highlight"
 
 export interface PdfTextMatch {
   pageNum: number
@@ -75,6 +72,11 @@ function findMatchesInTextItem(
   return matches
 }
 
+const cache = new WeakMap<
+  PDFPageProxy,
+  Awaited<ReturnType<PDFPageProxy["getTextContent"]>>
+>()
+
 export async function findMatchesInPage(
   page: PDFPageProxy,
   pageNum: number,
@@ -85,7 +87,11 @@ export async function findMatchesInPage(
   if (!q) return []
 
   const viewport = page.getViewport({ scale })
-  const textContent = await page.getTextContent()
+  let textContent = cache.get(page)
+  if (!textContent) {
+    textContent = await page.getTextContent()
+    cache.set(page, textContent)
+  }
   const matches: PdfTextMatch[] = []
 
   for (const raw of textContent.items) {
@@ -111,7 +117,7 @@ export async function findPdfMatches(
   pdf: PDFDocumentProxy,
   query: string,
   scale: number,
-  onProgress?: (pageNum: number, total: number) => void
+  cancelled: () => boolean = () => false
 ): Promise<PdfTextMatch[]> {
   const q = normalizeSearchQuery(query)
   if (!q) return []
@@ -120,18 +126,11 @@ export async function findPdfMatches(
   const total = pdf.numPages
 
   for (let pageNum = 1; pageNum <= total; pageNum++) {
+    if (cancelled()) break
     const page = await pdf.getPage(pageNum)
     const pageMatches = await findMatchesInPage(page, pageNum, q, scale)
     all.push(...pageMatches)
-    onProgress?.(pageNum, total)
   }
 
   return all
-}
-
-export function matchesForPage(
-  matches: PdfTextMatch[],
-  pageNum: number
-): PdfTextMatch[] {
-  return matches.filter((m) => m.pageNum === pageNum)
 }

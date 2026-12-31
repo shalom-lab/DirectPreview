@@ -1,14 +1,16 @@
 import Dexie, { type Table } from "dexie"
 
 import {
+  alignNameWithType,
   createTypedBlob,
   decodeFilename,
   generateFileId,
   getMimeType,
-  resolveDisplayName,
+  inferTypeFromBytes,
   resolveFileType,
   type SupportedType
 } from "~utils/file"
+import { te } from "~utils/i18n"
 import {
   assertFileSize,
   MAX_HISTORY_ITEMS,
@@ -29,6 +31,7 @@ export interface PreviewFile {
   createdAt: number
   /** Single category name; empty/undefined = uncategorized */
   category?: string
+  favorite?: boolean
 }
 
 export function buildPreviewRecord({
@@ -44,20 +47,44 @@ export function buildPreviewRecord({
 }): PreviewFile {
   assertFileSize(buffer.byteLength)
 
-  const decodedName = sanitizeFilename(decodeFilename(name))
-  const resolvedType = resolveFileType(decodedName, type) || type
   const safeUrl = url ? validateRemoteUrl(url) : ""
 
   return {
     id: generateFileId(),
-    name: resolveDisplayName(decodedName, resolvedType, safeUrl),
+    name: sanitizeFilename(name),
     url: safeUrl,
-    type: resolvedType,
-    mime: getMimeType(resolvedType),
+    type,
+    mime: getMimeType(type),
     size: buffer.byteLength,
-    blob: createTypedBlob(buffer, resolvedType),
+    blob: createTypedBlob(buffer, type),
     createdAt: Date.now()
   }
+}
+
+export const createFromLocalFile = async (file: File): Promise<PreviewFile> => {
+  const type = resolveFileType(file.name)
+
+  if (!type) {
+    throw te("error_unsupportedFormat")
+  }
+
+  assertFileSize(file.size)
+
+  const buffer = await file.arrayBuffer()
+  const bytes = new Uint8Array(buffer)
+  const reconciledType = inferTypeFromBytes(bytes)
+  if (!reconciledType) {
+    throw te("error_formatMismatchShort", type.toUpperCase())
+  }
+
+  const record = buildPreviewRecord({
+    name: alignNameWithType(file.name, reconciledType),
+    type: reconciledType,
+    buffer
+  })
+
+  await savePreviewRecord(record)
+  return record
 }
 
 class DirectPreviewDB extends Dexie {
@@ -79,16 +106,17 @@ class DirectPreviewDB extends Dexie {
             const type = resolveFileType(file.name, file.type)
             if (!type || !file.blob) continue
 
-            const buffer = await file.blob.arrayBuffer()
+            const blob = file.blob.slice(0, file.blob.size, getMimeType(type))
             await tx.table("files").put({
               ...file,
               name: sanitizeFilename(decodeFilename(file.name)),
               type,
               mime: getMimeType(type),
-              blob: createTypedBlob(buffer, type)
+              blob
             })
           } catch {
-            await tx.table("files").delete(file.id)
+            // Preserve the original entry if an old record cannot be normalized.
+            continue
           }
         }
       })
@@ -102,8 +130,10 @@ class DirectPreviewDB extends Dexie {
 export const db = new DirectPreviewDB()
 
 export async function savePreviewRecord(record: PreviewFile): Promise<void> {
-  await db.files.put(record)
-  await pruneHistoryIfNeeded()
+  await db.transaction("rw", db.files, async () => {
+    await db.files.put(record)
+    await pruneHistoryIfNeeded()
+  })
 }
 
 export async function updateFileCategory(
@@ -130,26 +160,14 @@ export async function syncFileCategoriesAfterSettingsChange(
 ): Promise<void> {
   if (renames.size === 0 && deleted.length === 0) return
 
-  const files = await db.files.toArray()
-  const updates: PreviewFile[] = []
-
-  for (const file of files) {
-    if (!file.category) continue
-
-    if (renames.has(file.category)) {
-      updates.push({ ...file, category: renames.get(file.category) })
-      continue
-    }
-
-    if (deleted.includes(file.category)) {
-      const { category: _removed, ...rest } = file
-      updates.push(rest as PreviewFile)
-    }
-  }
-
-  if (updates.length > 0) {
-    await db.files.bulkPut(updates)
-  }
+  await db.files
+    .where("category")
+    .anyOf([...renames.keys(), ...deleted])
+    .modify((file) => {
+      const name = renames.get(file.category!)
+      if (name) file.category = name
+      else delete file.category
+    })
 }
 
 async function pruneHistoryIfNeeded(): Promise<void> {
@@ -157,6 +175,6 @@ async function pruneHistoryIfNeeded(): Promise<void> {
   if (count <= MAX_HISTORY_ITEMS) return
 
   const excess = count - MAX_HISTORY_ITEMS
-  const oldest = await db.files.orderBy("createdAt").limit(excess).toArray()
-  await db.files.bulkDelete(oldest.map((file) => file.id))
+  const oldest = await db.files.orderBy("createdAt").limit(excess).primaryKeys()
+  await db.files.bulkDelete(oldest)
 }

@@ -1,3 +1,6 @@
+import { detectAppLocale, isAppLocale, type AppLocale } from "~utils/locales"
+import type { LocaleId } from "~utils/settings"
+
 import deMessages from "../../locales/de/messages.json"
 import enMessages from "../../locales/en/messages.json"
 import esMessages from "../../locales/es/messages.json"
@@ -8,13 +11,6 @@ import koMessages from "../../locales/ko/messages.json"
 import ptBRMessages from "../../locales/pt_BR/messages.json"
 import ruMessages from "../../locales/ru/messages.json"
 import zhCNMessages from "../../locales/zh_CN/messages.json"
-
-import {
-  detectAppLocale,
-  isAppLocale,
-  type AppLocale
-} from "~utils/locales"
-import type { LocaleId } from "~utils/settings"
 
 /** Must match SETTINGS_STORAGE_KEY in settings.ts — avoid importing settings
  *  here so content scripts do not pull a Parcel-split chunk (MODULE_NOT_FOUND). */
@@ -64,10 +60,7 @@ export function resolveLocale(locale: LocaleId = localeOverride): AppLocale {
   }
 }
 
-export function t(
-  key: string,
-  substitutions?: string | string[]
-): string {
+export function t(key: string, substitutions?: string | string[]): string {
   const locale = resolveLocale()
   const entry = BUNDLES[locale][key] ?? BUNDLES.en[key]
 
@@ -87,10 +80,7 @@ export function t(
   return key
 }
 
-export function te(
-  key: string,
-  substitutions?: string | string[]
-): Error {
+export function te(key: string, substitutions?: string | string[]): Error {
   return new Error(t(key, substitutions))
 }
 
@@ -127,13 +117,13 @@ function applySubstitutions(
       const indexMatch = def.content.match(/\$(\d+)/)
       if (!indexMatch) continue
       const value = subs[Number(indexMatch[1]) - 1] ?? ""
-      result = result.replace(new RegExp(`\\$${name}\\$`, "gi"), value)
+      result = result.replace(new RegExp(`\\$${name}\\$`, "gi"), () => value)
     }
     return result
   }
 
   subs.forEach((sub, index) => {
-    result = result.replace(new RegExp(`\\$${index + 1}\\$`, "g"), sub)
+    result = result.replace(new RegExp(`\\$${index + 1}\\$`, "g"), () => sub)
   })
 
   return result

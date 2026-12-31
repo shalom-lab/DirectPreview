@@ -1,6 +1,5 @@
-export {}
-
 import {
+  PENDING_PREVIEW_KEY,
   resolveDisplayName,
   resolveFileType,
   storePendingPreview
@@ -12,23 +11,7 @@ import {
   validateRemoteUrl
 } from "~utils/security"
 
-const bypassSet = new Set<string>()
-
-function buildPreviewTabUrl(itemUrl: string, name: string, type: string) {
-  const params = new URLSearchParams({ name, type })
-  const query = params.toString()
-  const base = `tabs/preview.html?${query}`
-  const full = `${base}&url=${encodeURIComponent(itemUrl)}`
-
-  if (full.length > 1800) {
-    return {
-      useSession: true,
-      url: chrome.runtime.getURL(`${base}&from=session`)
-    }
-  }
-
-  return { useSession: false, url: chrome.runtime.getURL(full) }
-}
+export {}
 
 async function openPreviewTab(
   url: string,
@@ -44,21 +27,19 @@ async function openPreviewTab(
   }
 
   const cleanName = resolveDisplayName("document", mappedType, safeUrl, name)
-  const { useSession, url: previewUrl } = buildPreviewTabUrl(
-    safeUrl,
-    cleanName,
-    mappedType
+  const key = PENDING_PREVIEW_KEY + "_" + crypto.randomUUID()
+  await storePendingPreview(
+    { url: safeUrl, name: cleanName, type: mappedType },
+    key
   )
-
-  if (useSession) {
-    await storePendingPreview({
-      url: safeUrl,
-      name: cleanName,
-      type: mappedType
+  try {
+    await chrome.tabs.create({
+      url: chrome.runtime.getURL("tabs/preview.html?from=session&key=" + key)
     })
+  } catch (error) {
+    await chrome.storage.session.remove(key)
+    throw error
   }
-
-  await chrome.tabs.create({ url: previewUrl })
 }
 
 async function openDashboard(): Promise<void> {
@@ -96,9 +77,11 @@ chrome.runtime.onMessage.addListener((message, sender) => {
       return false
     }
 
-    void openPreviewTab(message.url, message.name, message.type).catch((err) => {
-      console.error("[DirectPreview] 打开预览失败:", err)
-    })
+    void openPreviewTab(message.url, message.name, message.type).catch(
+      (err) => {
+        console.error("[DirectPreview] 打开预览失败:", err)
+      }
+    )
     return false
   }
 
@@ -107,11 +90,9 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
     try {
       const safeUrl = validateRemoteUrl(message.url)
-      bypassSet.add(safeUrl)
       chrome.downloads.download({ url: safeUrl }, () => {
         const err = chrome.runtime.lastError
         if (err) {
-          bypassSet.delete(safeUrl)
           console.error("[DirectPreview] 原网址下载失败:", err.message)
         }
       })

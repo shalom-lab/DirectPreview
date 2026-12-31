@@ -10,11 +10,7 @@ const en = JSON.parse(
 
 const T = {
   ja: {
-    extName: "DirectPreview - ブラウザで文書を即時プレビュー",
-    extDescription:
-      "Office/PDF をダウンロードせずブラウザでプレビュー。IndexedDB で履歴を保存。",
     preview_waitingCapture: "キャプチャ待機中...",
-    preview_importLocal: "ローカルファイルをインポート",
     preview_clearAll: "すべて削除",
     preview_clearAllBtn: "削除",
     preview_settings: "設定",
@@ -22,7 +18,6 @@ const T = {
     preview_selectAll: "すべて選択",
     preview_batchDownload: "一括ダウンロード",
     preview_batchDownloading: "ダウンロード中...",
-    preview_dragImport: "ドラッグまたはクリックでインポート",
     preview_noHistory: "履歴がありません",
     preview_noMatch: "「$QUERY$」に一致するファイルはありません",
     preview_downloadDirect: "ダウンロード",
@@ -106,11 +101,7 @@ const T = {
     error_wordUnrecognized: "Word 文書として認識できません"
   },
   es: {
-    extName: "DirectPreview - Vista previa instantánea de documentos",
-    extDescription:
-      "Previsualiza Office/PDF en el navegador con historial local en IndexedDB.",
     preview_waitingCapture: "Esperando captura...",
-    preview_importLocal: "Importar archivo local",
     preview_clearAll: "Borrar todo",
     preview_clearAllBtn: "Borrar",
     preview_settings: "Ajustes",
@@ -118,7 +109,6 @@ const T = {
     preview_selectAll: "Seleccionar todo",
     preview_batchDownload: "Descarga masiva",
     preview_batchDownloading: "Descargando...",
-    preview_dragImport: "Arrastra o haz clic para importar",
     preview_noHistory: "Sin historial",
     preview_noMatch: "No hay archivos que coincidan con \"$QUERY$\"",
     preview_downloadDirect: "Descargar",
@@ -201,11 +191,7 @@ const T = {
     error_wordUnrecognized: "No se reconoce como documento Word"
   },
   fr: {
-    extName: "DirectPreview - Aperçu instantané de documents",
-    extDescription:
-      "Prévisualisez Office/PDF dans le navigateur avec historique local IndexedDB.",
     preview_waitingCapture: "En attente de capture...",
-    preview_importLocal: "Importer un fichier local",
     preview_clearAll: "Tout effacer",
     preview_clearAllBtn: "Effacer",
     preview_settings: "Paramètres",
@@ -213,7 +199,6 @@ const T = {
     preview_selectAll: "Tout sélectionner",
     preview_batchDownload: "Téléchargement groupé",
     preview_batchDownloading: "Téléchargement...",
-    preview_dragImport: "Glisser ou cliquer pour importer",
     preview_noHistory: "Aucun historique",
     preview_noMatch: "Aucun fichier correspondant à « $QUERY$ »",
     preview_downloadDirect: "Télécharger",
@@ -298,11 +283,7 @@ const T = {
     error_wordUnrecognized: "Non reconnu comme document Word"
   },
   de: {
-    extName: "DirectPreview – Sofortige Dokumentvorschau",
-    extDescription:
-      "Office/PDF im Browser anzeigen mit lokalem Verlauf in IndexedDB.",
     preview_waitingCapture: "Warte auf Erfassung...",
-    preview_importLocal: "Lokale Datei importieren",
     preview_clearAll: "Alles löschen",
     preview_clearAllBtn: "Löschen",
     preview_settings: "Einstellungen",
@@ -310,7 +291,6 @@ const T = {
     preview_selectAll: "Alle auswählen",
     preview_batchDownload: "Stapel-Download",
     preview_batchDownloading: "Wird heruntergeladen...",
-    preview_dragImport: "Ziehen oder klicken zum Importieren",
     preview_noHistory: "Noch kein Verlauf",
     preview_noMatch: "Keine Dateien passend zu \"$QUERY$\"",
     preview_downloadDirect: "Herunterladen",
@@ -395,11 +375,7 @@ const T = {
     error_wordUnrecognized: "Nicht als Word-Dokument erkannt"
   },
   ko: {
-    extName: "DirectPreview - 즉시 문서 미리보기",
-    extDescription:
-      "Office/PDF를 브라우저에서 미리보고 IndexedDB로 기록을 보관합니다.",
     preview_waitingCapture: "캡처 대기 중...",
-    preview_importLocal: "로컬 파일 가져오기",
     preview_clearAll: "모두 지우기",
     preview_clearAllBtn: "지우기",
     preview_settings: "설정",
@@ -407,7 +383,6 @@ const T = {
     preview_selectAll: "전체 선택",
     preview_batchDownload: "일괄 다운로드",
     preview_batchDownloading: "다운로드 중...",
-    preview_dragImport: "끌어다 놓거나 클릭하여 가져오기",
     preview_noHistory: "기록 없음",
     preview_noMatch: "\"$QUERY$\"와 일치하는 파일이 없습니다",
     preview_downloadDirect: "다운로드",
@@ -487,11 +462,7 @@ const T = {
     error_wordUnrecognized: "Word 문서로 인식되지 않습니다"
   },
   pt_BR: {
-    extName: "DirectPreview - Visualização instantânea de documentos",
-    extDescription:
-      "Visualize Office/PDF no navegador com histórico local no IndexedDB.",
     preview_waitingCapture: "Aguardando captura...",
-    preview_importLocal: "Importar arquivo local",
     preview_clearAll: "Limpar tudo",
     preview_clearAllBtn: "Limpar",
     preview_settings: "Configurações",
@@ -499,7 +470,6 @@ const T = {
     preview_selectAll: "Selecionar tudo",
     preview_batchDownload: "Download em lote",
     preview_batchDownloading: "Baixando...",
-    preview_dragImport: "Arraste ou clique para importar",
     preview_noHistory: "Sem histórico",
     preview_noMatch: "Nenhum arquivo correspondente a \"$QUERY$\"",
     preview_downloadDirect: "Baixar",
@@ -582,11 +552,7 @@ const T = {
     error_wordUnrecognized: "Não reconhecido como documento Word"
   },
   ru: {
-    extName: "DirectPreview — мгновенный просмотр документов",
-    extDescription:
-      "Просмотр Office/PDF в браузере с локальной историей в IndexedDB.",
     preview_waitingCapture: "Ожидание захвата...",
-    preview_importLocal: "Импорт локального файла",
     preview_clearAll: "Очистить всё",
     preview_clearAllBtn: "Очистить",
     preview_settings: "Настройки",
@@ -594,7 +560,6 @@ const T = {
     preview_selectAll: "Выбрать всё",
     preview_batchDownload: "Пакетная загрузка",
     preview_batchDownloading: "Загрузка...",
-    preview_dragImport: "Перетащите или нажмите для импорта",
     preview_noHistory: "Истории пока нет",
     preview_noMatch: "Нет файлов, соответствующих «$QUERY$»",
     preview_downloadDirect: "Скачать",
@@ -677,11 +642,7 @@ const T = {
     error_wordUnrecognized: "Не распознан как документ Word"
   },
   it: {
-    extName: "DirectPreview - Anteprima istantanea documenti",
-    extDescription:
-      "Anteprima Office/PDF nel browser con cronologia locale in IndexedDB.",
     preview_waitingCapture: "In attesa di acquisizione...",
-    preview_importLocal: "Importa file locale",
     preview_clearAll: "Cancella tutto",
     preview_clearAllBtn: "Cancella",
     preview_settings: "Impostazioni",
@@ -689,7 +650,6 @@ const T = {
     preview_selectAll: "Seleziona tutto",
     preview_batchDownload: "Download multiplo",
     preview_batchDownloading: "Download in corso...",
-    preview_dragImport: "Trascina o clicca per importare",
     preview_noHistory: "Nessuna cronologia",
     preview_noMatch: "Nessun file corrispondente a \"$QUERY$\"",
     preview_downloadDirect: "Scarica",
@@ -786,9 +746,13 @@ const LANG_LABELS = {
 }
 
 function buildLocale(localeId, translations) {
+  const existing = JSON.parse(fs.readFileSync(path.join(root,"locales",localeId,"messages.json"),"utf8"))
   const out = {}
   for (const [key, meta] of Object.entries(en)) {
-    const message = translations[key] ?? meta.message
+    const message =
+      key === "extName" || key === "extShortName"
+        ? en.extName.message
+        : translations[key] ?? existing[key]?.message ?? meta.message
     out[key] = { message, description: meta.description }
     if (meta.placeholders) out[key].placeholders = meta.placeholders
   }
