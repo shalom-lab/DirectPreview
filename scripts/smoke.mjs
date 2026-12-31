@@ -130,13 +130,14 @@ try {
   await $(".sheet-scroll").evaluate((el) => {
     el.scrollLeft = 0
   })
-  await $("thead input").first().fill("项目 1200")
+  // Wait for column A to be remounted after a horizontal virtual scroll.
+  await $('thead th[aria-colindex="2"] input').fill("项目 1200")
   await page.waitForFunction(
     () => document.querySelector("tbody td")?.textContent === "项目 1200"
   )
   await title(".sheet-tools", "清除筛选")
-  await $("thead button").nth(1).click()
-  await $("thead button").nth(1).click()
+  await $('thead th[aria-colindex="3"] button').click()
+  await $('thead th[aria-colindex="3"] button').click()
   await page.waitForFunction(
     () => document.querySelector("tbody td")?.textContent === "项目 1200"
   )
