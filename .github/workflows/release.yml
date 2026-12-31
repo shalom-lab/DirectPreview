@@ -28,7 +28,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - if: github.ref_type == 'tag'
+        run: node scripts/sync-version.mjs "${GITHUB_REF_NAME#v}"
       - run: npm ci
+      - run: node --test scripts/store.test.mjs
       - run: npm run typecheck
       - run: npm run build
       - run: npm run package
@@ -37,7 +40,7 @@ jobs:
       - run: npx --no-install playwright-core install --with-deps chromium --no-shell
       - run: sudo apt-get install -y fonts-noto-cjk
       - run: node scripts/smoke.mjs "${{ steps.zip.outputs.dir }}"
-      - if: github.ref_type == 'tag'
+      - if: github.event_name == 'push'
         uses: actions/upload-artifact@v6
         with:
           name: release
@@ -77,3 +80,73 @@ jobs:
           fi
           gh release download "$GITHUB_REF_NAME" --dir ../published --pattern '*.zip'
           (cd ../published && sha256sum --check ../release/SHA256SUMS)
+
+  submit:
+    name: Submit new versions for Chrome review
+    needs: [check, release]
+    if: >-
+      github.repository == 'shalom-lab/DirectPreview' &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.ref_name != 'v1.6.0' && needs.check.outputs.version != '1.6.0'
+    concurrency:
+      group: chrome-web-store
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: build/release
+      - name: Check the live version and submit the verified release once
+        run: node scripts/submit-store.mjs
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          ZIP_SHA256: ${{ needs.check.outputs.sha256 }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+
+  listing:
+    name: Generate store descriptions and screenshots
+    if: github.event_name == 'push' && !github.event.deleted
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: build/release
+      - run: npm ci
+      - run: npx --no-install playwright-core install --with-deps chromium --no-shell
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Render the exact package with example documents
+        run: |
+          (cd build/release && sha256sum --check SHA256SUMS)
+          unzip -q "build/release/DirectPreview-$VERSION.zip" -d build/preview
+          node chrome-web-store/scripts/capture.mjs build/preview build/listing
+          node chrome-web-store/scripts/listing.mjs build/listing
+          mkdir build/listing/descriptions
+          cp chrome-web-store/copy-paste/*.txt build/listing/descriptions/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DirectPreview-listing-${{ needs.check.outputs.version }}
+          path: build/listing/
+          if-no-files-found: error

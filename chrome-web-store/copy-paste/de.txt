@@ -1,0 +1,9 @@
+Klicken Sie auf das Auge neben einem Dokumentlink, um die Datei vor dem Speichern in Chrome zu lesen. Der ursprüngliche Link bleibt nutzbar. Sie können auch Dateien vom Computer in die Vorschau ziehen.
+
+• PDF — Text suchen, zu einer Seite springen oder fortlaufend scrollen.
+• Excel (.xlsx) — Das Blatt durchsuchen, Werte filtern und nach mehreren Spalten sortieren.
+• Word (.docx und .doc) — Zwischen Treffern wechseln. Ältere .doc-Dateien werden als Text angezeigt.
+
+Markieren Sie Favoriten, ordnen Sie Dateien nach Kategorien oder laden Sie mehrere Dateien als ZIP herunter.
+
+DirectPreview ruft die Datei von der ursprünglichen Website ab und speichert bis zu 200 Einträge lokal im Browser. Sie können den Verlauf löschen oder Websites ausschließen. Es werden keine Dokumente an die Server des Entwicklers gesendet. Maximal 100 MB pro Datei.

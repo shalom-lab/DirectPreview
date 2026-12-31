@@ -52,6 +52,17 @@ npm run build
 
 ## 发布流程
 
-主分支和拉取请求执行构建、包校验和浏览器测试。推送与 package.json 一致的 vX.Y.Z 标签后，Release 工作流创建 GitHub Release 并回读校验下载文件。
+日常开发推送 master 或创建拉取请求只执行检查。发布时在已验证的提交上推送一个新的版本标签即可，CI 自动同步包版本、打包、测试、创建 GitHub Release，再把同一份 ZIP 上传至 Chrome Web Store 并提交审核。审核由 Google 完成，默认通过后自动发布。
 
-1.6.0 已通过 Chrome 开发者后台送审。GitHub 发布直接复用 releases/1.6.0 下的原始 ZIP，并固定校验其 SHA-256。该版本禁止重复上传和送审。
+以将来发布 1.6.1 为例，只在确实需要发版时运行以下命令。
+
+```bash
+git tag -a v1.6.1 -m "DirectPreview v1.6.1"
+git push origin refs/tags/v1.6.1
+```
+
+- 标签必须是 vX.Y.Z，数字范围 0 到 65535，不允许前导零、预发布后缀或构建元数据。
+- 1.6.0 已经从开发者后台提交。该标签仅发布 GitHub Release，原包存于 releases/1.6.0，校验 SHA-256 后再发布。不要重打旧标签或重跑旧版商店工作流。
+- 发布任务使用 Chrome Web Store API v2。仓库已有 CHROME_EXTENSION_ID、CHROME_CLIENT_ID、CHROME_CLIENT_SECRET、CHROME_REFRESH_TOKEN 四项密钥。只读工作流 Chrome Web Store status 可以检查 OAuth、线上版本与待审版本，不会发起送审。
+- 如有待审版本、警告、上传超时或校验失败，先看状态再处理。相同或更新的线上版本不会重复上传。出现网络错误时不自动重试写入。
+- 扩展名和短介绍随 ZIP 更新。商店长介绍与截图由 listing 任务单独生成，在 Actions 的 DirectPreview-listing 下载，详见 [商店素材](chrome-web-store/README.md)。该任务不会阻塞扩展送审。

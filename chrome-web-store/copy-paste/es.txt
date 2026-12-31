@@ -1,0 +1,9 @@
+Haz clic en el ojo junto al enlace de un documento para leerlo en Chrome antes de guardarlo. El enlace original sigue funcionando. También puedes arrastrar archivos desde tu equipo a la vista previa.
+
+• PDF — Busca texto, ve a una página o desplázate por el documento.
+• Excel (.xlsx) — Busca en toda la hoja, filtra valores y ordena por varias columnas.
+• Word (.docx y .doc) — Salta de una coincidencia a otra. Los archivos .doc antiguos se muestran como texto.
+
+Marca favoritos, organiza los archivos por categorías o descarga varios en un ZIP.
+
+DirectPreview obtiene el archivo del sitio de origen y guarda hasta 200 entradas localmente en tu navegador. Puedes borrar el historial o excluir sitios. No se envían documentos a los servidores del desarrollador. Máximo de 100 MB por archivo.

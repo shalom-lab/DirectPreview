@@ -1,0 +1,9 @@
+Fai clic sull’occhio accanto al link di un documento per leggerlo in Chrome prima di salvarlo. Il link originale resta disponibile. Puoi anche trascinare i file dal computer nell’anteprima.
+
+• PDF — Cerca testo, vai a una pagina o scorri il documento.
+• Excel (.xlsx) — Cerca in tutto il foglio, filtra i valori e ordina per più colonne.
+• Word (.docx e .doc) — Passa da un risultato all’altro. I vecchi file .doc vengono mostrati come testo.
+
+Aggiungi i file ai preferiti, organizzali per categoria o scaricane diversi in un unico ZIP.
+
+DirectPreview recupera il file dal sito originale e conserva fino a 200 voci in locale nel browser. Puoi cancellare la cronologia o escludere alcuni siti. Nessun documento viene inviato ai server dello sviluppatore. Massimo 100 MB per file.

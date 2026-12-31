@@ -5,19 +5,20 @@ import path from "node:path"
 import JSZip from "jszip"
 import { PNG } from "pngjs"
 
+import { parts } from "./version.mjs"
+
 const { version } = JSON.parse(fs.readFileSync("package.json"))
-assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
-assert.ok(
-  version !== "0.0.0" &&
-    version.split(".").every((part) => Number(part) <= 65535)
-)
+parts(version, true)
 if (process.env.GITHUB_REF_TYPE === "tag")
   assert.equal(process.env.GITHUB_REF_NAME, "v" + version)
 const name = "DirectPreview-" + version + ".zip"
-const source = version === "1.6.0" ? "releases/1.6.0/" : "build/"
+const source =
+  process.env.GITHUB_REF_TYPE === "tag" && version === "1.6.0"
+    ? "releases/1.6.0/"
+    : "build/"
 const bytes = fs.readFileSync(source + name)
 const digest = createHash("sha256").update(bytes).digest("hex")
-if (version === "1.6.0")
+if (source !== "build/")
   assert.equal(
     digest,
     "8d814edbc06d5630c1bfaa56ea1ec8e585a641dea3d8e49f2b6ebe10a5f3c5a2"

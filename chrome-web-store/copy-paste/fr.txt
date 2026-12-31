@@ -1,0 +1,9 @@
+Cliquez sur l’œil à côté d’un lien pour lire le document dans Chrome avant de l’enregistrer. Le lien d’origine reste accessible. Vous pouvez aussi faire glisser des fichiers de votre ordinateur dans l’aperçu.
+
+• PDF — Recherchez du texte, accédez à une page ou faites défiler le document.
+• Excel (.xlsx) — Recherchez dans toute la feuille, filtrez les valeurs et triez sur plusieurs colonnes.
+• Word (.docx et .doc) — Passez d’un résultat à l’autre. Les anciens fichiers .doc s’affichent en texte brut.
+
+Ajoutez des favoris, classez les fichiers par catégorie ou téléchargez une sélection au format ZIP.
+
+DirectPreview récupère le fichier sur le site d’origine et conserve jusqu’à 200 entrées localement dans votre navigateur. Vous pouvez effacer l’historique ou exclure des sites. Aucun document n’est envoyé aux serveurs du développeur. Limite de 100 Mo par fichier.

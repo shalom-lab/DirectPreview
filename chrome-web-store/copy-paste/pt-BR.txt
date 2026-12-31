@@ -1,0 +1,9 @@
+Clique no olho ao lado do link de um documento para ler o arquivo no Chrome antes de salvá-lo. O link original continua funcionando. Você também pode arrastar arquivos do computador para a prévia.
+
+• PDF — Pesquise texto, vá para uma página ou role pelo documento.
+• Excel (.xlsx) — Pesquise em toda a planilha, filtre valores e ordene por várias colunas.
+• Word (.docx e .doc) — Navegue pelos resultados da pesquisa. Arquivos .doc antigos são exibidos como texto.
+
+Marque favoritos, organize arquivos por categoria ou baixe vários arquivos em um ZIP.
+
+O DirectPreview busca o arquivo no site de origem e mantém até 200 registros localmente no navegador. Você pode limpar o histórico ou excluir sites da prévia. Nenhum documento é enviado aos servidores do desenvolvedor. Limite de 100 MB por arquivo.
